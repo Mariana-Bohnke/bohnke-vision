@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildWhatsAppOrderReport, sanitizeWhatsAppNumber } from "@/lib/orderFormatter";
 import { guessColorFromText, normalizeFrameColors } from "@/types/catalog";
+import {
+  detectDuplicateModelGroups,
+  splitBaseReferenceAndColorCode,
+} from "@/components/admin/MergeFramesDialog";
 
 describe("Price-free WhatsApp Order Report", () => {
   it("groups multiple color variants under the same reference and excludes prices", () => {
@@ -74,5 +78,56 @@ describe("Price-free WhatsApp Order Report", () => {
     expect(normalized).toHaveLength(2);
     expect(normalized[0].in_stock).toBe(true);
     expect(normalized[1].in_stock).toBe(false);
+  });
+
+  it("splits Böhnke model + color codes and detects duplicate groups", () => {
+    expect(splitBaseReferenceAndColorCode("91054 4737")).toEqual({
+      base: "91054",
+      colorCode: "4737",
+    });
+    expect(splitBaseReferenceAndColorCode("91052 4728 50-17-135")).toEqual({
+      base: "91052",
+      colorCode: "4728",
+    });
+
+    const groups = detectDuplicateModelGroups([
+      {
+        id: "a",
+        created_at: "",
+        reference_code: "91054 4737",
+        image_url: "u1",
+        category: "Bohnke",
+        subcategory: "Resistentes",
+        quantity: 1,
+        gender: "Feminino",
+        colors: [],
+      },
+      {
+        id: "b",
+        created_at: "",
+        reference_code: "91054 4738",
+        image_url: "u2",
+        category: "Bohnke",
+        subcategory: "Resistentes",
+        quantity: 1,
+        gender: "Feminino",
+        colors: [],
+      },
+      {
+        id: "c",
+        created_at: "",
+        reference_code: "88001 1010",
+        image_url: "u3",
+        category: "Bohnke",
+        subcategory: "Acetato",
+        quantity: 1,
+        gender: "Feminino",
+        colors: [],
+      },
+    ]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].baseReference).toBe("91054");
+    expect(groups[0].frames).toHaveLength(2);
   });
 });

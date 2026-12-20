@@ -29,7 +29,7 @@ export function ProductCard({ frame, onSelectFrame }: ProductCardProps) {
           src={optimizedSrc}
           alt={`Modelo ${frame.reference_code}`}
           loading="lazy"
-          className={`w-full h-full object-contain p-5 sm:p-7 transition-transform duration-700 ease-out group-hover:scale-105 ${
+          className={`w-full h-full object-contain p-5 sm:p-7 mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-105 ${
             isSoldOut ? "grayscale opacity-40" : ""
           }`}
         />

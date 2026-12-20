@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   FileUp,
+  Layers,
   Loader2,
   LogOut,
   MessageCircle,
@@ -26,10 +27,14 @@ import { supabase } from "@/lib/supabase";
 import { useFrames } from "@/hooks/useFrames";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import {
+  DEFAULT_COLOR_PALETTE,
   Frame,
+  FrameColorVariant,
   MENU_STRUCTURE,
   OrderRecord,
   StoreSettings,
+  createColorId,
+  guessColorFromText,
 } from "@/types/catalog";
 import {
   getEffectiveCloudinaryConfig,
@@ -40,6 +45,11 @@ import {
 } from "@/lib/imageUpload";
 import { buildWhatsAppUrl } from "@/lib/orderFormatter";
 import { FrameFormDialog } from "@/components/admin/FrameFormDialog";
+import {
+  MergeFramesDialog,
+  detectDuplicateModelGroups,
+  splitBaseReferenceAndColorCode,
+} from "@/components/admin/MergeFramesDialog";
 import { PdfCatalogImporter } from "@/components/admin/PdfCatalogImporter";
 import { toast } from "sonner";
 
@@ -105,6 +115,9 @@ export default function Admin() {
   const [activeTab, setActiveTab] = useState<AdminTab>("catalog");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingFrame, setEditingFrame] = useState<Frame | null>(null);
+  const [mergeTargets, setMergeTargets] = useState<Frame[]>([]);
+  const [mergeDialogOpen, setMergeDialogOpen] = useState(false);
+  const [autoMergingAll, setAutoMergingAll] = useState(false);
 
   // Catalog filters & bulk selection
   const [search, setSearch] = useState("");
@@ -582,6 +595,138 @@ export default function Admin() {
               </div>
             </div>
 
+            {/* Auto-Detected Duplicate Reference Groups Banner */}
+            {(() => {
+              const duplicateGroups = detectDuplicateModelGroups(frames);
+              if (duplicateGroups.length === 0) return null;
+
+              const handleAutoMergeAllGroups = async () => {
+                if (!supportsColorColumn) {
+                  toast.error(
+                    "Execute primeiro o 'Copiar SQL V2' no Supabase SQL Editor para habilitar múltiplas cores antes de unificar."
+                  );
+                  return;
+                }
+                if (
+                  !confirm(
+                    `Unificar automaticamente ${duplicateGroups.length} grupos de referências repetidas (mantendo cada foto como uma cor selecionável)? Você poderá renomear os nomes das cores depois.`
+                  )
+                ) {
+                  return;
+                }
+                setAutoMergingAll(true);
+                let mergedCount = 0;
+                try {
+                  for (const group of duplicateGroups) {
+                    const primary = group.frames[0];
+                    const duplicates = group.frames.slice(1).map((f) => f.id);
+                    const colors: FrameColorVariant[] = group.frames.map((f, idx) => {
+                      const { colorCode } = splitBaseReferenceAndColorCode(f.reference_code);
+                      const guessed = guessColorFromText(f.reference_code);
+                      const preset =
+                        DEFAULT_COLOR_PALETTE[idx % DEFAULT_COLOR_PALETTE.length];
+                      return {
+                        id: `${createColorId(colorCode || `cor-${idx + 1}`)}-${idx + 1}`,
+                        name:
+                          guessed?.name ||
+                          (colorCode ? `Cor ${colorCode}` : preset.name),
+                        hex: guessed?.hex || preset.hex,
+                        code: colorCode || `C${idx + 1}`,
+                        image_url: f.image_url,
+                        in_stock: f.quantity > 0,
+                      };
+                    });
+
+                    // 1. Save color variants on primary first (no data loss if DB fails)
+                    await updateFrame(primary.id, {
+                      image_url: primary.image_url,
+                      colors,
+                      quantity: Math.max(
+                        1,
+                        group.frames.reduce((s, f) => s + (f.quantity || 0), 0)
+                      ),
+                    });
+                    // 2. Remove merged duplicates
+                    await bulkDeleteFrames(duplicates);
+                    // 3. Rename primary to clean base reference
+                    await updateFrame(primary.id, {
+                      reference_code: group.baseReference,
+                    });
+                    mergedCount++;
+                  }
+                  toast.success(
+                    `${mergedCount} modelos unificados com suas cores e fotos!`
+                  );
+                } catch (err: any) {
+                  toast.error(err?.message || "Erro ao unificar grupos.");
+                } finally {
+                  setAutoMergingAll(false);
+                }
+              };
+
+              return (
+                <div className="bg-white border border-neutral-900 p-4 sm:p-5 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <Layers className="w-5 h-5 text-black shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black">
+                          {duplicateGroups.length}{" "}
+                          {duplicateGroups.length === 1
+                            ? "modelo repetido detectado"
+                            : "modelos repetidos detectados"}{" "}
+                          (cores separadas)
+                        </p>
+                        <p className="text-xs text-neutral-500 mt-0.5">
+                          Clique em qualquer referência abaixo para revisar e dar nome às cores, ou unifique todos de uma vez mantendo cada foto intacta.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={autoMergingAll}
+                      onClick={handleAutoMergeAllGroups}
+                      className="px-4 py-2 bg-black text-white text-[10px] uppercase tracking-[0.16em] font-semibold hover:bg-neutral-800 disabled:opacity-50 inline-flex items-center gap-1.5 shrink-0"
+                    >
+                      {autoMergingAll ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Layers className="w-3.5 h-3.5" />
+                      )}
+                      Unificar Todos ({duplicateGroups.length})
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {duplicateGroups.slice(0, 18).map((group) => (
+                      <button
+                        key={group.baseReference}
+                        type="button"
+                        onClick={() => {
+                          setMergeTargets(group.frames);
+                          setMergeDialogOpen(true);
+                        }}
+                        className="px-3 py-1.5 text-[11px] border border-neutral-300 hover:border-black hover:bg-neutral-50 transition-colors inline-flex items-center gap-1.5"
+                      >
+                        <span className="font-semibold uppercase tracking-wider">
+                          {group.baseReference}
+                        </span>
+                        <span className="text-neutral-400">
+                          ({group.frames.length} cores)
+                        </span>
+                      </button>
+                    ))}
+                    {duplicateGroups.length > 18 && (
+                      <span className="text-[11px] text-neutral-400 self-center pl-1">
+                        +{duplicateGroups.length - 18} grupos
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Filter & Bulk Action Toolbar */}
             <div className="bg-white border border-neutral-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3 flex-1">
@@ -633,6 +778,20 @@ export default function Admin() {
                   <span className="text-[11px] font-medium text-neutral-600 mr-1">
                     {selectedIds.length} selecionados:
                   </span>
+                  {selectedIds.length >= 2 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const chosen = frames.filter((f) => selectedIds.includes(f.id));
+                        setMergeTargets(chosen);
+                        setMergeDialogOpen(true);
+                      }}
+                      className="px-3 py-1.5 text-[10px] uppercase tracking-wider bg-black text-white hover:bg-neutral-800 inline-flex items-center gap-1.5"
+                    >
+                      <Layers className="w-3 h-3" />
+                      Unificar Cores ({selectedIds.length})
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={async () => {
@@ -1195,6 +1354,26 @@ export default function Admin() {
           } else {
             await createFrame(payload);
           }
+        }}
+      />
+
+      <MergeFramesDialog
+        open={mergeDialogOpen}
+        onOpenChange={setMergeDialogOpen}
+        framesToMerge={mergeTargets}
+        onMergeConfirm={async (primaryId, duplicateIds, mergedPayload) => {
+          if (!supportsColorColumn) {
+            throw new Error(
+              "Execute primeiro o 'Copiar SQL V2' no Supabase SQL Editor para habilitar múltiplas cores."
+            );
+          }
+          const { reference_code, ...safeData } = mergedPayload;
+          await updateFrame(primaryId, safeData);
+          await bulkDeleteFrames(duplicateIds);
+          if (reference_code) {
+            await updateFrame(primaryId, { reference_code });
+          }
+          setSelectedIds([]);
         }}
       />
     </div>

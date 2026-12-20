@@ -110,7 +110,7 @@ export function ProductDetailModal({
               <img
                 src={getOptimizedImageUrl(displayImage, 1200)}
                 alt={frame.reference_code}
-                className={`max-h-[360px] w-full object-contain transition-transform duration-500 ease-out ${
+                className={`max-h-[360px] w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out ${
                   isZoomed ? "scale-150 cursor-zoom-out" : "scale-100"
                 } ${isSoldOut ? "grayscale opacity-40" : ""}`}
               />

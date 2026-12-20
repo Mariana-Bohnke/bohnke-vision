@@ -88,6 +88,21 @@ export function parseReferenceAndColor(rawText: string, fallbackLabel: string): 
     .replace(/R\$\s*[\d.,]+/gi, "") // Strip prices if present in supplier PDF
     .trim();
 
+  // Pattern A: Böhnke style "91054 4737" (model number + color number)
+  const bohnkePairMatch = cleaned.match(/\b(\d{4,6})\s+(\d{3,5})\b/);
+  if (bohnkePairMatch) {
+    const baseReference = bohnkePairMatch[1];
+    const colorCode = bohnkePairMatch[2];
+    const guessed = guessColorFromText(cleaned);
+    return {
+      referenceCode: `${baseReference} ${colorCode}`,
+      baseReference,
+      colorCode,
+      colorName: guessed?.name || `Cor ${colorCode}`,
+      colorHex: guessed?.hex || DEFAULT_COLOR_PALETTE[0].hex,
+    };
+  }
+
   // Look for explicit "REF" / "MOD" / "COD" prefix first
   let refMatch = cleaned.match(
     /(?:REF\.?|MOD\.?|C[ÓO]D\.?)\s*[:#-]?\s*([A-Z0-9][A-Z0-9\-_/.]{2,20})/i
