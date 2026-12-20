@@ -13,6 +13,7 @@ import { useFrames } from "@/hooks/useFrames";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { Frame, FrameColorVariant, MENU_STRUCTURE } from "@/types/catalog";
 import { CatalogHeader } from "@/components/CatalogHeader";
+import { BohnkeLogo } from "@/components/BohnkeLogo";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
 import { OrderBagDrawer } from "@/components/OrderBagDrawer";
@@ -358,11 +359,9 @@ const Index = () => {
       {/* Editorial Footer */}
       <footer className="border-t border-neutral-200 bg-[#FAFAFA] mt-12">
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="text-center md:text-left">
-            <span className="font-display text-lg tracking-[0.3em] uppercase text-black block">
-              {settings.store_name}
-            </span>
-            <p className="text-[11px] text-neutral-500 mt-1.5">
+          <div className="flex flex-col items-center md:items-start">
+            <BohnkeLogo className="h-7 w-auto text-black" />
+            <p className="text-[11px] text-neutral-500 mt-2">
               Catálogo digital oficial · Pedidos por referência, cor e quantidade.
             </p>
           </div>

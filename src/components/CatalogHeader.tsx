@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Menu, Search, ShoppingBag, ShieldCheck, X } from "lucide-react";
 import { MENU_STRUCTURE } from "@/types/catalog";
 import { useOrderCart } from "@/contexts/OrderCartContext";
+import { BohnkeLogo } from "@/components/BohnkeLogo";
 
 interface CatalogHeaderProps {
   storeName: string;
@@ -87,7 +88,7 @@ export function CatalogHeader({
           </nav>
         </div>
 
-        {/* Center: Iconic Wordmark */}
+        {/* Center: Official Böhnke SVG Logo */}
         <button
           type="button"
           onClick={() => {
@@ -95,9 +96,10 @@ export function CatalogHeader({
             onSearchChange("");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className="font-display text-xl sm:text-2xl md:text-[28px] tracking-[0.34em] uppercase text-black font-medium hover:opacity-80 transition-opacity shrink-0 pl-[0.34em]"
+          aria-label={storeName}
+          className="text-black hover:opacity-75 transition-opacity shrink-0 flex items-center justify-center py-1"
         >
-          {storeName}
+          <BohnkeLogo className="h-7 sm:h-8 md:h-9 w-auto" />
         </button>
 
         {/* Right: Search, Admin, Order Bag */}
@@ -218,9 +220,7 @@ export function CatalogHeader({
           <div className="relative z-10 w-[82vw] max-w-[320px] bg-white h-full flex flex-col justify-between p-7 shadow-2xl overflow-y-auto">
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-neutral-100">
-                <span className="font-display text-lg tracking-[0.28em] uppercase">
-                  {storeName}
-                </span>
+                <BohnkeLogo className="h-7 w-auto text-black" />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}

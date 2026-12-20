@@ -51,6 +51,7 @@ import {
   splitBaseReferenceAndColorCode,
 } from "@/components/admin/MergeFramesDialog";
 import { PdfCatalogImporter } from "@/components/admin/PdfCatalogImporter";
+import { BohnkeLogo } from "@/components/BohnkeLogo";
 import { toast } from "sonner";
 
 type AdminTab = "catalog" | "pdf" | "orders" | "settings";
@@ -368,12 +369,13 @@ export default function Admin() {
     return (
       <div className="min-h-screen bg-[#FAFAFA] flex flex-col justify-center items-center px-4">
         <div className="w-full max-w-md bg-white border border-neutral-200 p-8 sm:p-10 shadow-sm space-y-8">
-          <div className="text-center space-y-2">
+          <div className="text-center space-y-2.5">
             <Link
               to="/"
-              className="font-display text-2xl tracking-[0.34em] uppercase text-black block pl-[0.34em]"
+              className="inline-flex justify-center text-black hover:opacity-75 transition-opacity"
+              aria-label={settings.store_name}
             >
-              {settings.store_name}
+              <BohnkeLogo className="h-9 w-auto" />
             </Link>
             <p className="text-[10px] uppercase tracking-[0.22em] text-neutral-400">
               Painel Administrativo
@@ -463,8 +465,11 @@ export default function Admin() {
               <span className="hidden sm:inline">Catálogo</span>
             </Link>
             <span className="text-neutral-200">|</span>
-            <span className="font-display text-base sm:text-lg tracking-[0.26em] uppercase text-black">
-              {settings.store_name} <span className="text-neutral-400 font-sans text-[10px] tracking-[0.2em]">ADMIN</span>
+            <span className="inline-flex items-center gap-2.5 text-black">
+              <BohnkeLogo className="h-6 w-auto" />
+              <span className="text-neutral-400 font-sans text-[10px] tracking-[0.2em]">
+                ADMIN
+              </span>
             </span>
           </div>
 
