@@ -2,122 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap');
-
-/* Bohnke Digital Gallery - Luxury Optical Boutique */
+/* Böhnke Vision — Editorial Luxury Optical House */
 
 @layer base {
   :root {
-    /* Pure White & Pale Ice */
     --background: 0 0% 100%;
-    --foreground: 0 0% 10%;
+    --foreground: 0 0% 5%;
 
-    --card: 210 20% 98%;
-    --card-foreground: 0 0% 10%;
+    --card: 40 8% 97%;
+    --card-foreground: 0 0% 5%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover-foreground: 0 0% 5%;
 
-    --primary: 0 0% 10%;
+    --primary: 0 0% 5%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 20% 97%;
-    --secondary-foreground: 0 0% 25%;
+    --secondary: 40 7% 95%;
+    --secondary-foreground: 0 0% 18%;
 
-    --muted: 210 15% 95%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 40 6% 94%;
+    --muted-foreground: 0 0% 44%;
 
-    --accent: 210 20% 96%;
-    --accent-foreground: 0 0% 10%;
+    --accent: 40 7% 95%;
+    --accent-foreground: 0 0% 5%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 65% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 15% 92%;
-    --input: 210 15% 92%;
-    --ring: 0 0% 10%;
+    --border: 40 6% 90%;
+    --input: 40 6% 88%;
+    --ring: 0 0% 5%;
 
-    --radius: 0.25rem;
+    --radius: 0px;
 
-    /* Custom tokens */
-    --font-display: 'Cinzel', serif;
-    --font-body: 'Manrope', sans-serif;
-    
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 10%;
-    --sidebar-primary: 0 0% 10%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 20% 97%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 210 15% 92%;
-    --sidebar-ring: 0 0% 10%;
+    --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+    --font-editorial: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --studio-surface: #f6f6f5;
+    --studio-surface-hover: #efefed;
   }
 
-  .dark {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 95%;
-
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 95%;
-
-    --popover: 0 0% 6%;
-    --popover-foreground: 0 0% 95%;
-
-    --primary: 0 0% 95%;
-    --primary-foreground: 0 0% 4%;
-
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 85%;
-
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 55%;
-
-    --accent: 0 0% 12%;
-    --accent-foreground: 0 0% 95%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 0 0% 15%;
-    --input: 0 0% 15%;
-    --ring: 0 0% 80%;
-
-    --sidebar-background: 0 0% 4%;
-    --sidebar-foreground: 0 0% 90%;
-    --sidebar-primary: 0 0% 95%;
-    --sidebar-primary-foreground: 0 0% 4%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 0 0% 90%;
-    --sidebar-border: 0 0% 15%;
-    --sidebar-ring: 0 0% 80%;
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground antialiased;
-    font-family: var(--font-body);
+  html {
+    scroll-behavior: smooth;
   }
 
-  h1, h2, h3, .font-display {
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-black selection:text-white;
+    font-family: var(--font-body);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, .font-display {
     font-family: var(--font-display);
   }
 }
 
 @layer utilities {
-  .tracking-luxury {
-    letter-spacing: 0.2em;
+  .font-editorial {
+    font-family: var(--font-editorial);
   }
-  
-  .gallery-item {
-    @apply transition-transform duration-500 ease-out;
+
+  .tracking-maison {
+    letter-spacing: 0.24em;
   }
-  
-  .gallery-item:hover {
-    transform: scale(1.02);
+
+  .tracking-label {
+    letter-spacing: 0.16em;
+  }
+
+  .bg-studio {
+    background-color: var(--studio-surface);
+  }
+
+  .bg-studio-hover:hover {
+    background-color: var(--studio-surface-hover);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
