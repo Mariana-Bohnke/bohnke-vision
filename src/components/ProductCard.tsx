@@ -49,7 +49,9 @@ export function ProductCard({ frame, onSelectFrame }: ProductCardProps) {
         {!isSoldOut && (
           <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out bg-black/92 text-white py-3 px-4 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.2em] font-medium">
             <Plus className="w-3.5 h-3.5" />
-            Selecionar Cor e Quantidade
+            {availableColors.length > 0
+              ? "Selecionar Cor e Quantidade"
+              : "Ver Detalhes e Pedir"}
           </div>
         )}
       </div>
@@ -109,7 +111,7 @@ export function ProductCard({ frame, onSelectFrame }: ProductCardProps) {
             </div>
           ) : (
             <span className="text-[10px] uppercase tracking-[0.14em] text-neutral-400">
-              {isSoldOut ? "Indisponível" : "Selecionar cor no pedido"}
+              {isSoldOut ? "Indisponível" : "Cor única · conforme foto"}
             </span>
           )}
         </div>

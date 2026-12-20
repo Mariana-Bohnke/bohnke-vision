@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
-import { Check, Minus, Plus, ShoppingBag, ZoomIn } from "lucide-react";
+import { Check, Info, Minus, Plus, ShoppingBag, ZoomIn } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import {
-  DEFAULT_COLOR_PALETTE,
-  Frame,
-  FrameColorVariant,
-  createColorId,
-} from "@/types/catalog";
+import { Frame, FrameColorVariant } from "@/types/catalog";
 import { getOptimizedImageUrl } from "@/lib/imageUpload";
 import { useOrderCart } from "@/contexts/OrderCartContext";
 import { toast } from "sonner";
@@ -24,7 +19,6 @@ export function ProductDetailModal({
 }: ProductDetailModalProps) {
   const { addItem, setIsOpen: openCart } = useOrderCart();
   const [selectedColor, setSelectedColor] = useState<FrameColorVariant | null>(null);
-  const [customColorName, setCustomColorName] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -37,7 +31,6 @@ export function ProductDetailModal({
     setQuantity(1);
     setIsZoomed(false);
     setJustAdded(false);
-    setCustomColorName("");
 
     if (initialColor) {
       setSelectedColor(initialColor);
@@ -45,9 +38,9 @@ export function ProductDetailModal({
       const firstInStock = frame.colors.find((c) => c.in_stock !== false) || frame.colors[0];
       setSelectedColor(firstInStock);
     } else {
-      // Fallback default option for legacy frames without colors configured yet
+      // Single-color item registered individually (color matches the photo)
       setSelectedColor({
-        id: "padrao-foto",
+        id: "conforme-foto",
         name: "Cor da Foto",
         hex: "#141414",
       });
@@ -62,25 +55,14 @@ export function ProductDetailModal({
   const handleAddToOrder = () => {
     if (isSoldOut) return;
 
-    let colorToUse: Pick<FrameColorVariant, "id" | "name" | "hex" | "code" | "image_url">;
-
-    if (hasRegisteredColors && selectedColor) {
-      colorToUse = selectedColor;
-    } else if (customColorName.trim()) {
-      colorToUse = {
-        id: createColorId(customColorName.trim()),
-        name: customColorName.trim(),
-        hex: selectedColor?.hex || "#141414",
-      };
-    } else if (selectedColor) {
-      colorToUse = selectedColor;
-    } else {
-      colorToUse = {
-        id: "padrao-foto",
-        name: "Cor da Foto",
-        hex: "#141414",
-      };
-    }
+    const colorToUse: Pick<FrameColorVariant, "id" | "name" | "hex" | "code" | "image_url"> =
+      hasRegisteredColors && selectedColor
+        ? selectedColor
+        : {
+            id: "conforme-foto",
+            name: "Cor da Foto",
+            hex: "#141414",
+          };
 
     addItem(frame, colorToUse, quantity);
     setJustAdded(true);
@@ -163,11 +145,14 @@ export function ProductDetailModal({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-neutral-900">
-                    Cor Selecionada
+                    {hasRegisteredColors ? "Cor Selecionada" : "Cor do Modelo"}
                   </span>
                   <span className="text-xs text-neutral-600 font-medium">
-                    {customColorName.trim() || selectedColor?.name || "Cor da Foto"}
-                    {selectedColor?.code ? ` · ${selectedColor.code}` : ""}
+                    {hasRegisteredColors
+                      ? `${selectedColor?.name || "Cor da Foto"}${
+                          selectedColor?.code ? ` · ${selectedColor.code}` : ""
+                        }`
+                      : "Cor única (conforme foto)"}
                   </span>
                 </div>
 
@@ -201,63 +186,16 @@ export function ProductDetailModal({
                     })}
                   </div>
                 ) : (
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCustomColorName("");
-                          setSelectedColor({
-                            id: "padrao-foto",
-                            name: "Cor da Foto",
-                            hex: "#141414",
-                          });
-                        }}
-                        className={`px-2.5 py-1.5 border text-[11px] transition-colors ${
-                          selectedColor?.id === "padrao-foto" && !customColorName
-                            ? "border-black bg-black text-white"
-                            : "border-neutral-200 text-neutral-600 hover:border-black"
-                        }`}
-                      >
-                        Cor da Foto
-                      </button>
-                      {DEFAULT_COLOR_PALETTE.slice(0, 7).map((preset) => {
-                        const presetId = createColorId(preset.name);
-                        const active = selectedColor?.id === presetId && !customColorName;
-                        return (
-                          <button
-                            key={preset.name}
-                            type="button"
-                            onClick={() => {
-                              setCustomColorName("");
-                              setSelectedColor({
-                                id: presetId,
-                                name: preset.name,
-                                hex: preset.hex,
-                              });
-                            }}
-                            className={`flex items-center gap-1.5 px-2.5 py-1.5 border text-[11px] transition-colors ${
-                              active
-                                ? "border-black bg-neutral-50 text-black font-medium"
-                                : "border-neutral-200 text-neutral-600 hover:border-neutral-400"
-                            }`}
-                          >
-                            <span
-                              className="w-3 h-3 rounded-full border border-black/20"
-                              style={{ backgroundColor: preset.hex }}
-                            />
-                            {preset.name}
-                          </button>
-                        );
-                      })}
+                  <div className="bg-studio border border-neutral-200/90 p-3.5 flex items-start gap-2.5">
+                    <Info className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-neutral-900">
+                        Este item corresponde apenas à cor exibida na foto.
+                      </p>
+                      <p className="text-[11px] text-neutral-500 leading-relaxed">
+                        Outras cores disponíveis desta mesma referência aparecem cadastradas separadamente no catálogo — basta adicioná-las individualmente ao pedido.
+                      </p>
                     </div>
-                    <input
-                      type="text"
-                      value={customColorName}
-                      onChange={(e) => setCustomColorName(e.target.value)}
-                      placeholder="Ou digite outra cor / código (ex: C2 Tartaruga)..."
-                      className="w-full px-3 py-2 text-xs border border-neutral-200 focus:border-black focus:outline-none"
-                    />
                   </div>
                 )}
               </div>
